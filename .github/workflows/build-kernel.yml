@@ -44,7 +44,9 @@ jobs:
           sed -i 's/^CONFIG_TASKS_TRACE_RCU=y$/# CONFIG_TASKS_TRACE_RCU is not set/' out/.config
           sed -i 's|^CONFIG_SYSTEM_TRUSTED_KEYS=.*|CONFIG_SYSTEM_TRUSTED_KEYS=""|' out/.config
           sed -i 's/^CONFIG_SECURITY_LOCKDOWN_LSM_EARLY=y$/# CONFIG_SECURITY_LOCKDOWN_LSM_EARLY is not set/' out/.config
-          make O=out ARCH=arm olddefconfig
+          # clang's assembler rejects 'adrl' in arch/arm/crypto/sha256-core.S; use the generic C SHA256
+          sed -i 's/^CONFIG_CRYPTO_SHA256_ARM=y$/# CONFIG_CRYPTO_SHA256_ARM is not set/' out/.config
+          make O=out ARCH=arm olddefconfig </dev/null
 
       - name: Build zImage
         run: |
