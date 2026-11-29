@@ -46,6 +46,8 @@ jobs:
           sed -i 's/^CONFIG_SECURITY_LOCKDOWN_LSM_EARLY=y$/# CONFIG_SECURITY_LOCKDOWN_LSM_EARLY is not set/' out/.config
           # clang's assembler rejects 'adrl' in arch/arm/crypto/sha256-core.S; use the generic C SHA256
           sed -i 's/^CONFIG_CRYPTO_SHA256_ARM=y$/# CONFIG_CRYPTO_SHA256_ARM is not set/' out/.config
+          # Tree only ships drivers/tee/teei/400, stock config asks for "300". Build-only workaround, see notes.
+          sed -i 's/^CONFIG_MICROTRUST_TEE_VERSION=.*/CONFIG_MICROTRUST_TEE_VERSION="400"/' out/.config
           make O=out ARCH=arm olddefconfig </dev/null
 
       - name: Build zImage
