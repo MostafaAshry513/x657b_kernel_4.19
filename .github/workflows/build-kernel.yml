@@ -10,7 +10,7 @@ name: build-kernel
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [ci-build]
     paths:
       - 'arch/**'
       - 'drivers/**'
