@@ -2119,17 +2119,45 @@ static int __parse_tag_videolfb(struct device_node *node)
 	videolfb_tag = (struct tag_video_lfb *)of_get_property(node,
 		"atag,videolfb", (int *)&size);
 	if (videolfb_tag) {
-		memset((void *)mtkfb_lcm_name, 0, sizeof(mtkfb_lcm_name));
-		strncpy((char *)mtkfb_lcm_name, videolfb_tag->lcmname,
-			sizeof(mtkfb_lcm_name));
-		mtkfb_lcm_name[strlen(videolfb_tag->lcmname)] = '\0';
+		const u8 *raw = (const u8 *)videolfb_tag;
+		const char *name = videolfb_tag->lcmname;
+		int shifted = 0;
 
-		lcd_fps = videolfb_tag->fps;
+		/*
+		 * Transsion LK passes one extra u32 after islcmfound (seen on
+		 * TECNO BF7 4.19.191). Detect the layout by checking which
+		 * name offset ends the property (+/- up to 3 pad bytes).
+		 */
+		if (size > 24) {
+			size_t l20 = strnlen((const char *)raw + 20, size - 20);
+			size_t l24 = strnlen((const char *)raw + 24, size - 24);
+			bool ok20 = (l20 < size - 20) && (20 + l20 + 1 + 3 >= size);
+			bool ok24 = (l24 < size - 24) && (24 + l24 + 1 + 3 >= size);
+
+			if (!ok20 && ok24)
+				shifted = 1;
+		}
+		DISPMSG("[DT][videolfb] size=%lu layout=%s\n", size,
+			shifted ? "transsion(+4)" : "alps");
+		if (shifted)
+			name = (const char *)raw + 24;
+
+		memset((void *)mtkfb_lcm_name, 0, sizeof(mtkfb_lcm_name));
+		strncpy((char *)mtkfb_lcm_name, name,
+			sizeof(mtkfb_lcm_name) - 1);
+		mtkfb_lcm_name[sizeof(mtkfb_lcm_name) - 1] = '\0';
+
+		if (shifted) {
+			lcd_fps = *(const u32 *)(raw + 16);
+			vramsize = *(const u32 *)(raw + 20);
+		} else {
+			lcd_fps = videolfb_tag->fps;
+			vramsize = videolfb_tag->vram;
+		}
 		if (lcd_fps == 0)
 			lcd_fps = 6000;
 
 		islcmconnected = videolfb_tag->islcmfound;
-		vramsize = videolfb_tag->vram;
 		fb_base = videolfb_tag->fb_base;
 		is_lcm_inited = 1;
 

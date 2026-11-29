@@ -16,6 +16,7 @@ on:
       - 'drivers/**'
       - 'kernel/**'
       - 'Makefile'
+      - 'tools-ci/**'
       - '.github/workflows/build-kernel.yml'
 
 jobs:
@@ -32,7 +33,7 @@ jobs:
             git ca-certificates bc bison flex libssl-dev libelf-dev \
             cpio kmod rsync zip unzip xz-utils python3 \
             build-essential clang-11 lld-11 llvm-11 \
-            gcc-arm-linux-gnueabi
+            gcc-arm-linux-gnueabi device-tree-compiler
 
       - uses: actions/checkout@v4
 
@@ -62,6 +63,29 @@ jobs:
             CC=clang-11 CLANG_TRIPLE=arm-linux-gnueabi- CROSS_COMPILE=arm-linux-gnueabi- \
             zImage
 
+      - name: Build DTB and pack test boot image (artifact only, never flashed by CI)
+        run: |
+          set -e
+          mkdir -p out/pack
+          # DTB recipe from BUILD_LOG.md (make dtbs emits none for MT6761)
+          gcc -E -nostdinc -x assembler-with-cpp \
+            -I out/include -I arch/arm/boot/dts -I arch/arm/boot/dts/include \
+            -I include -I arch/arm/include -I . -undef -D__DTS__ \
+            -o out/pack/mt6761.dts.tmp arch/arm/boot/dts/mt6761.dts
+          dtc -I dts -O dtb -o out/pack/mt6761.dtb out/pack/mt6761.dts.tmp
+          dtc -I dtb -O dts out/pack/mt6761.dtb 2>/dev/null | grep -E 'bootargs|ramoops' | head
+          # Placeholder ramdisk (empty cpio). The image is NOT bootable until the stock ramdisk is substituted.
+          : | cpio -o -H newc | gzip -9 > out/pack/empty-ramdisk.gz
+          python3 tools-ci/pack_boot.py --kernel out/arch/arm/boot/zImage --dtb out/pack/mt6761.dtb \
+            --ramdisk out/pack/empty-ramdisk.gz -o out/pack/boot_NO_RAMDISK_not_flashable.img
+          cp tools-ci/pack_boot.py out/pack/
+          md5sum out/pack/*.dtb out/pack/*.img
+          python3 - <<'PY'
+          import struct
+          b = open('out/pack/boot_NO_RAMDISK_not_flashable.img','rb').read()
+          print('hdr', b[:8], 'ver', struct.unpack('<I', b[40:44]), 'cmdline', b[64:576].split(b'\0')[0], 'len', len(b))
+          PY
+
       - name: Show result
         run: |
           ls -l out/arch/arm/boot/zImage
@@ -73,4 +97,7 @@ jobs:
           path: |
             out/arch/arm/boot/zImage
             out/.config
+            out/pack/mt6761.dtb
+            out/pack/boot_NO_RAMDISK_not_flashable.img
+            out/pack/pack_boot.py
           if-no-files-found: error
