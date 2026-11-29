@@ -48,6 +48,9 @@ jobs:
           sed -i 's/^CONFIG_CRYPTO_SHA256_ARM=y$/# CONFIG_CRYPTO_SHA256_ARM is not set/' out/.config
           # Tree only ships drivers/tee/teei/400, stock config asks for "300". Build-only workaround, see notes.
           sed -i 's/^CONFIG_MICROTRUST_TEE_VERSION=.*/CONFIG_MICROTRUST_TEE_VERSION="400"/' out/.config
+          # Sensor/LCM sources missing from tree (same fixup as BUILD_LOG June 2-4): keep only what exists.
+          sed -i 's/^CONFIG_CUSTOM_KERNEL_IMGSENSOR=.*/CONFIG_CUSTOM_KERNEL_IMGSENSOR="s5k3l6_mipi_raw"/' out/.config
+          sed -i 's/^CONFIG_CUSTOM_KERNEL_LCM=.*/CONFIG_CUSTOM_KERNEL_LCM="nt36525b_hdp_dsi_vdo_txd_mdt_x657b"/' out/.config
           make O=out ARCH=arm olddefconfig </dev/null
 
       - name: Build zImage
