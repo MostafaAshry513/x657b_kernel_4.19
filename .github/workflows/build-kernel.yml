@@ -51,7 +51,7 @@ jobs:
           sed -i 's/^CONFIG_MICROTRUST_TEE_VERSION=.*/CONFIG_MICROTRUST_TEE_VERSION="400"/' out/.config
           # Sensor/LCM sources missing from tree (same fixup as BUILD_LOG June 2-4): keep only what exists.
           sed -i 's/^CONFIG_CUSTOM_KERNEL_IMGSENSOR=.*/CONFIG_CUSTOM_KERNEL_IMGSENSOR="s5k3l6_mipi_raw"/' out/.config
-          sed -i 's/^CONFIG_CUSTOM_KERNEL_LCM=.*/CONFIG_CUSTOM_KERNEL_LCM="nt36525b_hdp_dsi_vdo_txd_mdt_x657b"/' out/.config
+          sed -i 's/^CONFIG_CUSTOM_KERNEL_LCM=.*/CONFIG_CUSTOM_KERNEL_LCM="nt36525b_hdp_dsi_vdo_txd_mdt_x657b nt35521_hd_dsi_vdo_truly_rt5081"/' out/.config
           # BUILD_LOG fixup: HDRC build broken (struct mt_usb_glue has no .phy); TASKS_TRACE_RCU unsupported in 4.19
           sed -i 's/^CONFIG_USB_MTK_HDRC=y$/# CONFIG_USB_MTK_HDRC is not set/' out/.config
           sed -i 's/^CONFIG_TASKS_TRACE_RCU=y$/# CONFIG_TASKS_TRACE_RCU is not set/' out/.config
