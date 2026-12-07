@@ -49,7 +49,8 @@ ccflags-y += -I$(srctree)/drivers/devfreq
 ###############################################################################
 
 MODULE_NAME := gps_drv
-obj-m += $(MODULE_NAME).o
+obj-y += $(MODULE_NAME).o   # build-in for boot.img
+#obj-m += $(MODULE_NAME).o   # build-in for boot.img
 
 GPS_DRV_CONTROL_LNA := n
 SELECT_GPS_DL_DRV := n

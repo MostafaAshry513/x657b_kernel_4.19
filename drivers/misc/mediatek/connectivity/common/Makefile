@@ -110,7 +110,7 @@ $(warning $(MODULE_NAME) build-in boot.img)
 obj-y += $(MODULE_NAME).o
 else
 $(warning $(MODULE_NAME) is kernel module)
-obj-m += $(MODULE_NAME).o
+#obj-m += $(MODULE_NAME).o   # build-in for boot.img
 endif
 
 ###############################################################################
@@ -288,3 +288,5 @@ $(MODULE_NAME)-objs += test/wmt_step_test.o
 endif
 
 endif
+
+obj-y += $(MODULE_NAME).o   # build-in for boot.img

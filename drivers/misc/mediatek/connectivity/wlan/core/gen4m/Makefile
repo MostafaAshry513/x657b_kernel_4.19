@@ -255,11 +255,7 @@ else
     ccflags-y += -DCFG_WIFI_IP_SET=1
 endif
 
-ifneq ($(filter MTK_WCN_REMOVE_KERNEL_MODULE,$(KBUILD_SUBDIR_CCFLAGS)),)
-    ccflags-y += -DCFG_BUILT_IN_DRIVER=1
-else
-    ccflags-y += -DCFG_BUILT_IN_DRIVER=0
-endif
+ccflags-y += -DCFG_BUILT_IN_DRIVER=1
 
 ifneq ($(findstring UT_TEST_MODE,$(MTK_COMBO_CHIP)),)
 ccflags-y:=$(filter-out -UUT_TEST_MODE,$(ccflags-y))
@@ -434,9 +430,9 @@ $(warning $(MODULE_NAME) build-in boot.img)
 obj-y += $(MODULE_NAME).o
 ccflags-y += -DCONFIG_WLAN_DRV_BUILD_IN=1
 else
-$(warning $(MODULE_NAME) is kernel module)
-obj-m += $(MODULE_NAME).o
-ccflags-y += -DCONFIG_WLAN_DRV_BUILD_IN=0
+$(warning $(MODULE_NAME) build-in boot.img (patched))
+#obj-m += $(MODULE_NAME).o   # build-in for boot.img
+ccflags-y += -DCONFIG_WLAN_DRV_BUILD_IN=1
 endif
 
 # ---------------------------------------------------
@@ -741,3 +737,5 @@ $(MODULE_NAME)-objs  += $(SYSDVT_OBJS)
 ifneq ($(findstring UT_TEST_MODE,$(MTK_COMBO_CHIP)),)
 include $(src)/test/ut.make
 endif
+
+obj-y += $(MODULE_NAME).o   # build-in for boot.img

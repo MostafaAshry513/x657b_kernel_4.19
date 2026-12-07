@@ -38,7 +38,8 @@ endif
 ###############################################################################
 
 MODULE_NAME := bt_drv
-obj-m += $(MODULE_NAME).o
+obj-y += $(MODULE_NAME).o   # build-in for boot.img
+#obj-m += $(MODULE_NAME).o   # build-in for boot.img
 
 ccflags-y += -D CREATE_NODE_DYNAMIC=1
 

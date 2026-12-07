@@ -43,7 +43,7 @@ $(warning $(MODULE_NAME) build-in boot.img)
 obj-y += $(MODULE_NAME).o
 else
 $(warning $(MODULE_NAME) is kernel module)
-obj-m += $(MODULE_NAME).o
+#obj-m += $(MODULE_NAME).o   # build-in for boot.img
 endif
 
 # Wi-Fi character device driver
@@ -54,3 +54,5 @@ endif
 ifeq ($(ADAPTOR_OPTS),CONNAC2X2_SOC3_0)
 $(MODULE_NAME)-objs += wifi_pwr_on.o
 endif
+
+obj-y += $(MODULE_NAME).o   # build-in for boot.img

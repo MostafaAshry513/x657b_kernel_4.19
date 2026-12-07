@@ -45,7 +45,7 @@ endif
 ifneq ($(CONFIG_MTK_FMRADIO),)
 
 MODULE_NAME := fmradio_drv
-obj-m += $(MODULE_NAME).o
+#obj-m += $(MODULE_NAME).o   # build-in for boot.img
 
 ifeq ($(CFG_FM_CHIP),)
     FM_CHIP := mt6631_6635
@@ -152,3 +152,5 @@ endif
 endif
 
 obj-y += dummy.o
+
+obj-y += $(MODULE_NAME).o   # build-in for boot.img
