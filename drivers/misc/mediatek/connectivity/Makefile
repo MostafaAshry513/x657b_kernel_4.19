@@ -38,6 +38,13 @@ ifneq ($(KERNELRELEASE),)
         ccflags-y += -D CFG_CONNADP_BUILD_IN
     endif
 
+    # Built-in (no .ko) connectivity path for the whole block: this makes
+    # MTK_WCN_REMOVE_KO=1, so COMBO_IOCTL_DO_MODULE_INIT on /dev/wmt_detect
+    # runs do_connectivity_driver_init() (common+wlan+bt+gps+fm) instead of
+    # only mtk_wcn_common_drv_init().
+    subdir-ccflags-y += -D MTK_WCN_REMOVE_KERNEL_MODULE
+    subdir-ccflags-y += -D MTK_WCN_BUILT_IN_DRIVER
+
     # for gen4m options
     export CONFIG_MTK_COMBO_WIFI_HIF=axi
     export MTK_COMBO_CHIP=CONNAC

@@ -14,6 +14,7 @@
 
 #include <mtk_wcn_cmb_stub.h>
 #include <linux/platform_device.h>
+#include <linux/workqueue.h>
 
 #ifdef DFT_TAG
 #undef DFT_TAG
@@ -296,6 +297,42 @@ static struct platform_driver wmt_detect_driver = {
 #endif
 
 /*module_platform_driver(wmt_detect_driver);*/
+#if (MTK_WCN_REMOVE_KO)
+/*
+ * Built-in connectivity build: in a normal (module) build the vendor userspace
+ * loader wmt_loader sends COMBO_IOCTL_DO_MODULE_INIT on /dev/wmt_detect after
+ * insmod-ing wmt_drv.ko. In a built-in build there is no .ko to insmod, so the
+ * loader may stop before it ever reaches the ioctl and connectivity never comes
+ * up. Run the same sequence from the kernel a little later; if the loader does
+ * send the ioctl, do_connectivity_driver_init() is guarded against a second run.
+ * Set builtin_init_delay_ms=0 on the kernel command line to turn this off.
+ */
+static int gBuiltinInitDelayMs = 20000;
+module_param_named(builtin_init_delay_ms, gBuiltinInitDelayMs, int, 0644);
+
+static void wmt_detect_builtin_init_work(struct work_struct *work)
+{
+	unsigned int chip_id;
+	int ret;
+
+	chip_id = wmt_plat_get_soc_chipid();
+	WMT_DETECT_PR_INFO("built-in self init start, soc chip id:0x%x\n", chip_id);
+	ret = do_connectivity_driver_init(chip_id);
+	WMT_DETECT_PR_INFO("built-in self init done, ret:%d\n", ret);
+}
+static DECLARE_DELAYED_WORK(gWmtBuiltinInitWork, wmt_detect_builtin_init_work);
+
+static void wmt_detect_builtin_init_schedule(void)
+{
+	if (gBuiltinInitDelayMs <= 0) {
+		WMT_DETECT_PR_INFO("built-in self init disabled\n");
+		return;
+	}
+	schedule_delayed_work(&gWmtBuiltinInitWork, msecs_to_jiffies(gBuiltinInitDelayMs));
+	WMT_DETECT_PR_INFO("built-in self init scheduled in %d ms\n", gBuiltinInitDelayMs);
+}
+#endif
+
 static int wmt_detect_driver_init(void)
 {
 	dev_t devID = MKDEV(gWmtDetectMajor, 0);
@@ -339,6 +376,10 @@ static int wmt_detect_driver_init(void)
 	}
 
 	WMT_DETECT_PR_INFO("driver(major %d) installed success\n", gWmtDetectMajor);
+
+#if (MTK_WCN_REMOVE_KO)
+	wmt_detect_builtin_init_schedule();
+#endif
 
 	return 0;
 
