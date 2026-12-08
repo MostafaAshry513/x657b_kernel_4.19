@@ -15,6 +15,7 @@
 
 #ifndef BUILD_LK
 #include <linux/string.h>
+#include "x657b_panel_data.h"
 #include <linux/kernel.h>
 #endif
 
@@ -613,24 +614,27 @@ static void lcm_set_util_funcs(const struct LCM_UTIL_FUNCS *util)
 }
 
 
+static const struct x657b_panel_cfg *x657b_cfg = &x657b_panels[X657B_PANEL_TXD];
+
 static void lcm_get_params(struct LCM_PARAMS *params)
 {
 	memset(params, 0, sizeof(struct LCM_PARAMS));
 
 	params->type = LCM_TYPE_DSI;
 
-	params->width = FRAME_WIDTH;
-	params->height = FRAME_HEIGHT;
-	params->physical_width = LCM_PHYSICAL_WIDTH/1000;
-	params->physical_height = LCM_PHYSICAL_HEIGHT/1000;
-	params->physical_width_um = LCM_PHYSICAL_WIDTH;
-	params->physical_height_um = LCM_PHYSICAL_HEIGHT;
+	params->width = x657b_cfg->width;
+	params->height = x657b_cfg->height;
+	params->physical_width = x657b_cfg->physical_width_um/1000;
+	params->physical_height = x657b_cfg->physical_height_um/1000;
+	params->physical_width_um = x657b_cfg->physical_width_um;
+	params->physical_height_um = x657b_cfg->physical_height_um;
 
 #if (LCM_DSI_CMD_MODE)
 	params->dsi.mode = CMD_MODE;
 	params->dsi.switch_mode = SYNC_PULSE_VDO_MODE;
 #else
-	params->dsi.mode = SYNC_EVENT_VDO_MODE;
+	/* LK drives these panels in the mode below; match it */
+	params->dsi.mode = x657b_cfg->dsi_mode;
 	params->dsi.switch_mode = CMD_MODE;
 #endif
 	params->dsi.switch_mode_enable = 0;
@@ -650,22 +654,22 @@ static void lcm_get_params(struct LCM_PARAMS *params)
 
 	params->dsi.PS = LCM_PACKED_PS_24BIT_RGB888;
 
-	params->dsi.vertical_sync_active = 2;
-	params->dsi.vertical_backporch = 232;
-	params->dsi.vertical_frontporch = 8;
-	params->dsi.vertical_active_line = FRAME_HEIGHT;
+	params->dsi.vertical_sync_active = x657b_cfg->vsa;
+	params->dsi.vertical_backporch = x657b_cfg->vbp;
+	params->dsi.vertical_frontporch = x657b_cfg->vfp;
+	params->dsi.vertical_active_line = x657b_cfg->vact;
 
-	params->dsi.horizontal_sync_active = 26; //14
-	params->dsi.horizontal_backporch = 34;   //160
-	params->dsi.horizontal_frontporch = 34;  //120
-	params->dsi.horizontal_active_pixel = FRAME_WIDTH;
+	params->dsi.horizontal_sync_active = x657b_cfg->hsa;
+	params->dsi.horizontal_backporch = x657b_cfg->hbp;
+	params->dsi.horizontal_frontporch = x657b_cfg->hfp;
+	params->dsi.horizontal_active_pixel = x657b_cfg->hact;
 
 	params->dsi.ssc_disable = 1;
 #ifndef CONFIG_FPGA_EARLY_PORTING
 #if (LCM_DSI_CMD_MODE)
 	params->dsi.PLL_CLOCK = 500;
 #else
-	params->dsi.PLL_CLOCK = 362; //300
+	params->dsi.PLL_CLOCK = x657b_cfg->pll_clock;
 #endif
 #else
 	params->dsi.pll_div1 = 0;
@@ -700,6 +704,24 @@ static void lcm_get_params(struct LCM_PARAMS *params)
 
 }
 
+
+static void lcm_get_params_txd(struct LCM_PARAMS *params)
+{
+	x657b_cfg = &x657b_panels[X657B_PANEL_TXD];
+	lcm_get_params(params);
+}
+
+static void lcm_get_params_hx(struct LCM_PARAMS *params)
+{
+	x657b_cfg = &x657b_panels[X657B_PANEL_HX];
+	lcm_get_params(params);
+}
+
+static void lcm_get_params_tm(struct LCM_PARAMS *params)
+{
+	x657b_cfg = &x657b_panels[X657B_PANEL_TM];
+	lcm_get_params(params);
+}
 
 static void lcm_init_power(void)
 {
@@ -996,7 +1018,7 @@ static void *lcm_switch_mode(int mode)
 struct LCM_DRIVER nt36525b_hdp_dsi_vdo_txd_mdt_x657b_lcm_drv = {
 	.name = "nt36525b_hdp_dsi_vdo_txd_mdt_x657b",
 	.set_util_funcs = lcm_set_util_funcs,
-	.get_params = lcm_get_params,
+	.get_params = lcm_get_params_txd,
 	.init = lcm_init,
 	.suspend = lcm_suspend,
 	.resume = lcm_resume,
@@ -1014,7 +1036,7 @@ struct LCM_DRIVER nt36525b_hdp_dsi_vdo_txd_mdt_x657b_lcm_drv = {
 struct LCM_DRIVER nt36525b_hdp_dsi_vdo_hx_mdt_x657b_lcm_drv = {
 	.name = "nt36525b_hdp_dsi_vdo_hx_mdt_x657b",
 	.set_util_funcs = lcm_set_util_funcs,
-	.get_params = lcm_get_params,
+	.get_params = lcm_get_params_hx,
 	.init = lcm_init,
 	.suspend = lcm_suspend,
 	.resume = lcm_resume,
@@ -1032,7 +1054,7 @@ struct LCM_DRIVER nt36525b_hdp_dsi_vdo_hx_mdt_x657b_lcm_drv = {
 struct LCM_DRIVER nt36525b_hdp_dsi_vdo_tm_tm_x657b_lcm_drv = {
 	.name = "nt36525b_hdp_dsi_vdo_tm_tm_x657b",
 	.set_util_funcs = lcm_set_util_funcs,
-	.get_params = lcm_get_params,
+	.get_params = lcm_get_params_tm,
 	.init = lcm_init,
 	.suspend = lcm_suspend,
 	.resume = lcm_resume,
@@ -1050,7 +1072,7 @@ struct LCM_DRIVER nt36525b_hdp_dsi_vdo_tm_tm_x657b_lcm_drv = {
 struct LCM_DRIVER nt36525b_hdp_dsi_vdo_txd_mdt_x657b_drv_alias = {
 	.name = "nt36525b_hdp_dsi_vdo_txd_mdt_x657b_drv",
 	.set_util_funcs = lcm_set_util_funcs,
-	.get_params = lcm_get_params,
+	.get_params = lcm_get_params_txd,
 	.init = lcm_init,
 	.suspend = lcm_suspend,
 	.resume = lcm_resume,

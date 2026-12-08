@@ -321,6 +321,7 @@ extern struct LCM_DRIVER nt36525b_hdp_dsi_vdo_txd_mdt_x657b_lcm_drv;
 extern struct LCM_DRIVER nt36525b_hdp_dsi_vdo_hx_mdt_x657b_lcm_drv;
 extern struct LCM_DRIVER nt36525b_hdp_dsi_vdo_tm_tm_x657b_lcm_drv;
 extern struct LCM_DRIVER nt36525b_hdp_dsi_vdo_txd_mdt_x657b_drv_alias;
+extern struct LCM_DRIVER nt36672d_hdp_dsi_vdo_tm_tm_x657b_lcm_drv;
 extern struct LCM_DRIVER sofeg01_fhdplus_dsi_cmd_samsung_lcm_drv;
 
 #if defined(NT36672C_FHDP_DSI_VDO_AUO_CPHY_90HZ_TIANMA)

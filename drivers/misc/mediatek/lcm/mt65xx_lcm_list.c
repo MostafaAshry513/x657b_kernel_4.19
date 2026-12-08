@@ -39,6 +39,9 @@ struct LCM_DRIVER *lcm_driver_list[] = {
 	&nt36525b_hdp_dsi_vdo_tm_tm_x657b_lcm_drv,
 	&nt36525b_hdp_dsi_vdo_txd_mdt_x657b_drv_alias,
 #endif
+#if defined(NT36672D_HDP_DSI_VDO_TM_TM_X657B)
+	&nt36672d_hdp_dsi_vdo_tm_tm_x657b_lcm_drv,
+#endif
 #if defined(OTM1284A_HD720_DSI_VDO_TM)
 	&otm1284a_hd720_dsi_vdo_tm_lcm_drv,
 #endif
@@ -1348,6 +1351,10 @@ unsigned char lcm_name_list[][128] = {
 #endif
 #if defined(NT36525B_HDP_DSI_VDO_TXD_MDT_X657B)
 	"nt36525b_hdp_dsi_vdo_txd_mdt_x657b_drv",
+#endif
+
+#if defined(NT36672D_HDP_DSI_VDO_TM_TM_X657B)
+	"nt36672d_hdp_dsi_vdo_tm_tm_x657b",
 #endif
 
 #if defined(ILI9881C_HDP_DSI_VDO_ILITEK_RT5081)
