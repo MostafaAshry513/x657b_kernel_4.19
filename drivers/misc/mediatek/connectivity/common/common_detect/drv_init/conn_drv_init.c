@@ -24,18 +24,15 @@
 #include "wlan_drv_init.h"
 #include "bluetooth_drv_init.h"
 #include "gps_drv_init.h"
+#include <linux/mutex.h>
 
 #if (MTK_WCN_REMOVE_KO)
-int do_connectivity_driver_init(int chip_id)
+static DEFINE_MUTEX(gConnInitLock);
+
+static int __do_connectivity_driver_init(int chip_id)
 {
 	int i_ret = 0;
 	int tmp_ret = 0;
-	static int init_before;
-
-	/* To avoid invoking more than once.*/
-	if (init_before)
-		return 0;
-	init_before = 1;
 
 	tmp_ret = do_common_drv_init(chip_id);
 	i_ret += tmp_ret;
@@ -63,6 +60,29 @@ int do_connectivity_driver_init(int chip_id)
 	i_ret += tmp_ret;
 	if (tmp_ret)
 		WMT_DETECT_PR_ERR("do wlan module init failed, ret:%d\n", tmp_ret);
+
+	return i_ret;
+}
+
+/*
+ * Two callers can reach this: the userspace ioctl COMBO_IOCTL_DO_MODULE_INIT on
+ * /dev/wmtdetect (wmt_loader), and the built-in self init scheduled by
+ * wmt_detect.c. Hold the lock across the whole init so the second caller waits
+ * for the first and then returns 0, instead of running the init twice.
+ */
+int do_connectivity_driver_init(int chip_id)
+{
+	static int init_before;
+	int i_ret;
+
+	mutex_lock(&gConnInitLock);
+	if (init_before) {
+		i_ret = 0;
+	} else {
+		init_before = 1;
+		i_ret = __do_connectivity_driver_init(chip_id);
+	}
+	mutex_unlock(&gConnInitLock);
 
 	return i_ret;
 }
