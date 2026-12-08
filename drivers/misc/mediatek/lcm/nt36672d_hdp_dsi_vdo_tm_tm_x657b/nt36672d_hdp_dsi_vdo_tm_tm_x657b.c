@@ -778,9 +778,10 @@ static void lcm_setbacklight_cmdq(void *handle, unsigned int level)
 			sizeof(bl_level_12bit) / sizeof(struct LCM_setting_table), 1);
 	}
 #else
-	pr_err("[LCM]%s,nt35595 backlight: level = %d\n", __func__, level);
-	level = 255;
-	bl_level[0].para_list[0] = level;
+	if (level > 255)
+		level = 255;
+	pr_err("[LCM]%s backlight: level = %d\n", __func__, level);
+	bl_level[0].para_list[0] = (unsigned char)level;
 	push_table(bl_level,
 		sizeof(bl_level) / sizeof(struct LCM_setting_table), 1);
 #endif
