@@ -134,6 +134,7 @@ struct LCM_setting_table {
 
 static struct LCM_setting_table lcm_suspend_setting[] = {
 	{0x28, 0, {} },
+	{REGFLAG_DELAY, 20, {} },	/* display off settle, as LK sends it */
 	{0x10, 0, {} },
 	{REGFLAG_DELAY, 120, {} },
 };
