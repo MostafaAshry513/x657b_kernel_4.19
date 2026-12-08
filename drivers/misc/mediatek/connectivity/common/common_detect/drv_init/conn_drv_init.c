@@ -35,31 +35,34 @@ static int __do_connectivity_driver_init(int chip_id)
 	int tmp_ret = 0;
 
 	tmp_ret = do_common_drv_init(chip_id);
-	i_ret += tmp_ret;
 	if (tmp_ret) {
 		WMT_DETECT_PR_ERR("do common driver not ready, ret:%d\n abort!\n", tmp_ret);
-		return i_ret;
+		return tmp_ret;
 	}
 
+	/*
+	 * Only common and wlan decide the result. wmt_loader sets
+	 * vendor.connsys.driver.ready=yes only when this call returns 0, and
+	 * that property is what starts wlan_assistant, so a failure in bt, gps
+	 * or fm must not make the whole connectivity init look failed.
+	 */
 	tmp_ret = do_bluetooth_drv_init(chip_id);
-	i_ret += tmp_ret;
 	if (tmp_ret)
-		WMT_DETECT_PR_ERR("do common driver init failed, ret:%d\n", tmp_ret);
+		WMT_DETECT_PR_ERR("do bluetooth module init failed, ret:%d\n", tmp_ret);
 
 	tmp_ret = do_gps_drv_init(chip_id);
-	i_ret += tmp_ret;
 	if (tmp_ret)
-		WMT_DETECT_PR_ERR("do common driver init failed, ret:%d\n", tmp_ret);
+		WMT_DETECT_PR_ERR("do gps module init failed, ret:%d\n", tmp_ret);
 
 	tmp_ret = do_fm_drv_init(chip_id);
-	i_ret += tmp_ret;
 	if (tmp_ret)
 		WMT_DETECT_PR_ERR("do fm module init failed, ret:%d\n", tmp_ret);
 
 	tmp_ret = do_wlan_drv_init(chip_id);
-	i_ret += tmp_ret;
-	if (tmp_ret)
+	if (tmp_ret) {
 		WMT_DETECT_PR_ERR("do wlan module init failed, ret:%d\n", tmp_ret);
+		i_ret += tmp_ret;
+	}
 
 	return i_ret;
 }
