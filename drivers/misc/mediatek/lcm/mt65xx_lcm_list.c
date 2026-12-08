@@ -35,6 +35,9 @@ struct LCM_DRIVER *lcm_driver_list[] = {
 #endif
 #if defined(NT36525B_HDP_DSI_VDO_TXD_MDT_X657B)
 	&nt36525b_hdp_dsi_vdo_txd_mdt_x657b_lcm_drv,
+	&nt36525b_hdp_dsi_vdo_hx_mdt_x657b_lcm_drv,
+	&nt36525b_hdp_dsi_vdo_tm_tm_x657b_lcm_drv,
+	&nt36525b_hdp_dsi_vdo_txd_mdt_x657b_drv_alias,
 #endif
 #if defined(OTM1284A_HD720_DSI_VDO_TM)
 	&otm1284a_hd720_dsi_vdo_tm_lcm_drv,

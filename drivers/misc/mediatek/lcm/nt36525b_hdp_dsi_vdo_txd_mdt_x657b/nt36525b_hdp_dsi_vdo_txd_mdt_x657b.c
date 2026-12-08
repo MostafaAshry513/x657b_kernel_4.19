@@ -994,6 +994,60 @@ static void *lcm_switch_mode(int mode)
 
 
 struct LCM_DRIVER nt36525b_hdp_dsi_vdo_txd_mdt_x657b_lcm_drv = {
+	.name = "nt36525b_hdp_dsi_vdo_txd_mdt_x657b",
+	.set_util_funcs = lcm_set_util_funcs,
+	.get_params = lcm_get_params,
+	.init = lcm_init,
+	.suspend = lcm_suspend,
+	.resume = lcm_resume,
+	.compare_id = lcm_compare_id,
+	.init_power = lcm_init_power,
+	.resume_power = lcm_init_power,
+	.suspend_power = lcm_suspend_power,
+	.esd_check = lcm_esd_check,
+	.set_backlight_cmdq = lcm_setbacklight_cmdq,
+	.ata_check = lcm_ata_check,
+	.update = lcm_update,
+	.switch_mode = lcm_switch_mode,
+};
+
+struct LCM_DRIVER nt36525b_hdp_dsi_vdo_hx_mdt_x657b_lcm_drv = {
+	.name = "nt36525b_hdp_dsi_vdo_hx_mdt_x657b",
+	.set_util_funcs = lcm_set_util_funcs,
+	.get_params = lcm_get_params,
+	.init = lcm_init,
+	.suspend = lcm_suspend,
+	.resume = lcm_resume,
+	.compare_id = lcm_compare_id,
+	.init_power = lcm_init_power,
+	.resume_power = lcm_init_power,
+	.suspend_power = lcm_suspend_power,
+	.esd_check = lcm_esd_check,
+	.set_backlight_cmdq = lcm_setbacklight_cmdq,
+	.ata_check = lcm_ata_check,
+	.update = lcm_update,
+	.switch_mode = lcm_switch_mode,
+};
+
+struct LCM_DRIVER nt36525b_hdp_dsi_vdo_tm_tm_x657b_lcm_drv = {
+	.name = "nt36525b_hdp_dsi_vdo_tm_tm_x657b",
+	.set_util_funcs = lcm_set_util_funcs,
+	.get_params = lcm_get_params,
+	.init = lcm_init,
+	.suspend = lcm_suspend,
+	.resume = lcm_resume,
+	.compare_id = lcm_compare_id,
+	.init_power = lcm_init_power,
+	.resume_power = lcm_init_power,
+	.suspend_power = lcm_suspend_power,
+	.esd_check = lcm_esd_check,
+	.set_backlight_cmdq = lcm_setbacklight_cmdq,
+	.ata_check = lcm_ata_check,
+	.update = lcm_update,
+	.switch_mode = lcm_switch_mode,
+};
+
+struct LCM_DRIVER nt36525b_hdp_dsi_vdo_txd_mdt_x657b_drv_alias = {
 	.name = "nt36525b_hdp_dsi_vdo_txd_mdt_x657b_drv",
 	.set_util_funcs = lcm_set_util_funcs,
 	.get_params = lcm_get_params,
@@ -1010,3 +1064,4 @@ struct LCM_DRIVER nt36525b_hdp_dsi_vdo_txd_mdt_x657b_lcm_drv = {
 	.update = lcm_update,
 	.switch_mode = lcm_switch_mode,
 };
+
