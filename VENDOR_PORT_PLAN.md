@@ -258,7 +258,9 @@ Ranked by how badly it would hurt:
    `COMBO_IOCTL_SET_CHIP_ID` first, so the value is very likely right, but it
    is an assumption about a closed-source binary. A one-line kernel change
    (ignore `arg`, use `wmt_plat_get_soc_chipid()` as the self-init work already
-   does) removes the assumption; it needs approval before it goes in the tree.
+   does) removes the assumption. It is prepared and pushed on branch
+   `fix/wmt-builtin-chipid` (commit `a4b4f85ac`), not built and not merged: it
+   is only worth building if the device shows connectivity not initialising.
 3. **`/dev/wmtWifi` created but the Wi-Fi HAL cannot use it.** Firmware
    download happens in `wlan_drv_gen4m`; a missing or misnamed firmware file
    shows up as a driver init failure, not as a vendor problem.
@@ -267,17 +269,58 @@ Ranked by how badly it would hurt:
 
 ## 8. Device checks (TWRP terminal, no adb needed)
 
+**TWRP runs its own kernel.** Recovery is a separate image with its own kernel,
+so inside TWRP `/dev`, `/proc` and `/sys` describe the TWRP kernel, not the one
+being tested, and `dmesg` in TWRP is TWRP's log. Nothing you `ls` in TWRP proves
+anything about the Android boot.
+
+The only window into the Android boot without adb is pstore, which survives the
+reboot because the boot DTB carries a ramoops region.
+
+So the sequence is: boot Android normally with the new kernel, let it sit for
+one to two minutes, then reboot into TWRP and read pstore.
+
 ```
-dmesg | grep -i "wmt\|connsys\|wlan\|bt_\|gps\|fm" | tail -60
-getprop vendor.connsys.driver.ready
-ls -l /dev/wmtdetect /dev/wmtWifi /dev/stpbt /dev/stpgps /dev/stpwmt /dev/fm
-cat /proc/driver/wmt_user_proc
-ls /sys/module | grep -E "wmt|wlan|bt|fpsgo|mmstat|accdet"
+ls /sys/fs/pstore/
+head -3 /sys/fs/pstore/console-ramoops-0
+grep -iE "wmt|connsys|wlan|stp" /sys/fs/pstore/console-ramoops-0 | tail -40
 ```
 
-Expected on success: `ready=yes`, all six nodes present, `wmt_user_proc`
-readable, and the module names in `/sys/module` (built-in drivers get a
-`/sys/module` entry too).
+What to look for, in order:
+
+| signal in the pstore log | meaning |
+|---|---|
+| `Linux version 4.19.325-cip124-st8` | the new kernel is what booted. `4.19.127` means the old boot image is still in place |
+| `cmd (4),arg(...)` then `built-in mode` | `wmt_loader` reached the driver and sent the init ioctl |
+| `built-in self init start` / `done, ret:0` | the 20 s kernel fallback ran (it only matters if the ioctl never arrived) |
+| `do wlan module init failed` or firmware errors | the driver is in but the firmware path or the chip handshake is wrong |
+
+If pstore is empty, the ramoops node did not register (or the reboot cleared
+it); the only remaining signal is behaviour: does Wi-Fi actually turn on.
+
+Optional, if `/data` is mounted in TWRP: `/data/vendor/connsyslog/` and
+`/data/vendor/stp_dump/` are written by the vendor stack when it comes up, so
+their contents date the last successful init.
+
+### Where the paths come from
+
+Every path below is in our kernel image and was **not** in the stock kernel,
+because on stock it came from a module:
+
+| path | our kernel | stock kernel |
+|---|---|---|
+| `/dev/wmtdetect` | built in (`module_init`) | from `wmt_drv.ko` |
+| `/dev/wmtWifi` | built in | from `wmt_chrdev_wifi.ko` |
+| `/dev/stpbt` | built in | from `bt_drv.ko` |
+| `/dev/stpgps`, `/dev/gps_emi` | built in | from `gps_drv.ko` |
+| `/dev/stpwmt` | built in | from `wmt_drv.ko` |
+| `/dev/fm` | built in | from `fmradio_drv.ko` |
+| `/proc/driver/wmt_user_proc` | built in | from `wmt_drv.ko` |
+| `/proc/driver/bt_dbg` | built in | from `bt_drv.ko` |
+
+`/dev/wmtdetect` exists from kernel init onwards. The rest are created when
+connectivity init runs, i.e. after `wmt_loader`'s ioctl or after the 20 s
+fallback, so their absence early in the log is expected.
 
 ## 9. Rollback
 
