@@ -128,7 +128,8 @@ static long wmt_detect_unlocked_ioctl(struct file *filp, unsigned int cmd, unsig
 #if (MTK_WCN_REMOVE_KO)
 		/*deinit SDIO-DETECT module */
 		WMT_DETECT_PR_INFO("built-in mode\n");
-		retval = do_connectivity_driver_init(arg);
+		/* arg comes from userspace and is not the SoC chip id; ask the platform */
+		retval = do_connectivity_driver_init(wmt_plat_get_soc_chipid());
 #else
 		WMT_DETECT_PR_INFO("kernel object mode\n");
 		retval = mtk_wcn_common_drv_init();
